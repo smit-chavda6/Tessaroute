@@ -1,36 +1,43 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Sora } from "next/font/google";
-import { Starfield } from "@/components/Starfield";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400", "500", "600", "700"], display: "swap" });
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+// One family carries the whole page; its width axis does the work:
+// expanded for headlines, normal for reading, condensed for panel labels.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+// Monospace only for real code and model ids.
+const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Tessaroute · Multi-provider LLM gateway",
+  metadataBase: new URL("https://tessaroute.vercel.app"),
+  title: "Tessaroute: one endpoint for every LLM provider",
   description:
-    "One OpenAI-compatible endpoint in front of OpenAI, Anthropic, Gemini and Azure. Model aliases, same-tier fallback, circuit breakers, caching, rate limits, cost tracking and an observability dashboard.",
+    "An OpenAI-compatible gateway in front of OpenAI, Anthropic, Gemini and Azure. Retries, same-tier fallback, circuit breakers, caching, rate limits, cost tracking and a dashboard.",
   openGraph: {
     title: "Tessaroute",
-    description: "One endpoint. Every model.",
+    description: "One endpoint for every LLM provider, with a way around every outage.",
     images: ["/screenshots/overview.png"],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#03040a",
-  viewportFit: "cover",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e9ece6" },
+    { media: "(prefers-color-scheme: dark)", color: "#151c18" },
+  ],
+  colorScheme: "light dark",
 };
+
+// Runs before first paint so the page never flashes the wrong theme.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body>
-        <Starfield />
-        {children}
-      </body>
+    <html lang="en" className={`${archivo.variable} ${plex.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,10 +1,9 @@
 # Tessaroute website
 
 The showcase / landing page for Tessaroute. Next.js 16 (App Router, static
-export), React 19, Tailwind v4, Motion and [cobe](https://github.com/shuding/cobe)
-(WebGL globe). One deliberate dark "deep space" theme. No backend: every
-interactive piece (globe, request trace, alias explorer, failover simulator,
-cost calculator) runs in the browser from the data in `lib/data.ts`.
+export) and React 19, with hand-written CSS and no other runtime dependencies.
+No backend: the failover demo and the cost calculator run in the browser from
+the data in `lib/data.ts`.
 
 ```bash
 cd website
@@ -14,24 +13,28 @@ npm run typecheck
 npm run build      # static site in out/
 ```
 
+## Design
+
+A "signal box": a pale ballast-grey page with one dark enamel control panel
+on it. Green, amber and red only ever mean circuit state (closed, failing or
+probing, open). One type family, Archivo, uses its width axis for hierarchy
+(expanded headlines, normal body, condensed labels); IBM Plex Mono is used
+only for code and model ids. Light and dark themes share one token set in
+`app/globals.css`; the theme follows the system until the visitor picks one
+with the nav toggle (stored in `localStorage`, applied before paint by the
+inline script in `app/layout.tsx`).
+
 ## Layout
 
 | Path | What |
 |------|------|
-| `app/layout.tsx` | fonts (Sora, Geist, Geist Mono), metadata, the page-wide `Starfield` |
-| `app/globals.css` | design tokens (glass panels on deep space), Tailwind theme mapping, globe-label anchoring |
-| `components/Starfield.tsx` | fixed canvas behind the page: parallax stars, twinkle, occasional meteor |
-| `components/Globe.tsx` | cobe globe: gateway in Mumbai, arcs to provider regions, drag to rotate; labels anchored to markers, faded near the rim and collision-checked every frame |
-| `components/TraceSection.tsx` | the animated request trace (`TraceTerminal`) with its explanation |
+| `app/layout.tsx` | fonts, metadata, pre-paint theme script |
+| `app/globals.css` | tokens (light + dark), every component style |
+| `app/page.tsx` | the page: hero, drop-in code, request path, model table, dashboard, cost, build log, quickstart |
+| `components/SignalPanel.tsx` | the hero demo: tracks from your app through the gateway to each provider; break a provider and watch retries, same-tier fallback and the circuit breaker (same defaults as `routing.py` / `circuit_breaker.py`) |
+| `components/Sections.tsx` | code tabs, dashboard tabs, cost calculator, quickstart commands |
+| `components/ui.tsx` | logo (the dashboard's mark), theme toggle, copy button, money formatting |
 | `lib/data.ts` | every fact on the page: models, prices, aliases, pipeline, tour, stats, phases |
-| `components/Hero.tsx` | headline, CTAs, provider status, globe, model marquee |
-| `components/Glyphs.tsx` / `Illustrations.tsx` | duotone icon set and the animated SVG scenes in the feature bento |
-| `components/AliasExplorer.tsx` | `smart` / `balanced` / `fast` → per-provider models, click to fail a provider |
-| `components/Pipeline.tsx` | the five request stages with a travelling packet |
-| `components/FailoverSim.tsx` | SVG routing diagram + circuit-breaker simulation (threshold 5) |
-| `components/DashboardTour.tsx` | screenshots in a 3D-tilt browser frame, auto-advancing tabs |
-| `components/CostCalculator.tsx` | monthly cost with / without cache, USD / INR |
-| `components/Nav.tsx` | floating glass nav, scroll progress, active section, Ctrl/⌘K palette |
 
 ## Keeping it accurate
 
