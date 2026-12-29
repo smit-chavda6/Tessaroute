@@ -15,9 +15,12 @@ npm run build      # static site in out/
 
 ## Design
 
-A "signal box": a pale ballast-grey page with one dark enamel control panel
-on it. Green, amber and red only ever mean circuit state (closed, failing or
-probing, open). One type family, Archivo, uses its width axis for hierarchy
+A "signal box": a page with one dark control panel on it, where tracks run
+from your app through the gateway to each provider. Colours are the
+dashboard's own (`frontend/src/index.css`): white / `#0a0c10` grounds, grey
+hairlines, indigo `#4f46e5` / `#818cf8` as the one accent and the lit route,
+and green, amber and red only for circuit state. The logo and favicon are the
+dashboard's mark. One type family, Archivo, uses its width axis for hierarchy
 (expanded headlines, normal body, condensed labels); IBM Plex Mono is used
 only for code and model ids. Light and dark themes share one token set in
 `app/globals.css`; the theme follows the system until the visitor picks one

@@ -113,7 +113,11 @@ function stateText(c: Circuit, now: number) {
 // diagram geometry (viewBox 1000 x 300)
 const Y: Record<P, number> = { openai: 60, anthropic: 150, gemini: 240 };
 const branch = (p: P) => `M500 150 C 565 150 565 ${Y[p]} 630 ${Y[p]} H 958`;
-const LAMP_FILL: Record<Lamp, string> = { proceed: "#34b46c", caution: "#eaa51c", stop: "#de4232" };
+const LAMP_FILL: Record<Lamp, string> = { proceed: "var(--proceed)", caution: "var(--caution)", stop: "var(--stop)" };
+// SVG presentation attributes cannot read CSS variables, so colours go through style.
+const TRACK = "var(--enamel-line)";
+const ROUTE = "var(--route)";
+const STOP = "var(--stop)";
 
 const INITIAL_BROKEN: Record<P, boolean> = { openai: false, anthropic: false, gemini: false };
 const initial = route(fresh(), INITIAL_BROKEN, "balanced", 0, () => 0.5, 0);
@@ -219,24 +223,24 @@ export function SignalPanel() {
         }
       >
         {/* base track */}
-        <g fill="none" stroke="#46534b" strokeWidth="5" strokeLinecap="round">
+        <g fill="none" style={{ stroke: TRACK }} strokeWidth="5" strokeLinecap="round">
           <path d="M150 150 H330" />
           {CHAIN.map((p) => (
             <path key={p} d={branch(p)} strokeDasharray={circuits[p].state === "open" ? "2 14" : undefined} />
           ))}
         </g>
         {/* the set route */}
-        <g fill="none" stroke="#f4ecd2" strokeWidth="5" strokeLinecap="round">
-          <path d="M150 150 H330" stroke={served ? "#f4ecd2" : "#de4232"} />
+        <g fill="none" style={{ stroke: ROUTE }} strokeWidth="5" strokeLinecap="round">
+          <path d="M150 150 H330" style={{ stroke: served ? ROUTE : STOP }} />
           {served && <path d={branch(served)} />}
         </g>
 
-        <rect x="20" y="122" width="130" height="56" rx="6" fill="#2f3b34" stroke="#46534b" strokeWidth="2" />
+        <rect x="20" y="122" width="130" height="56" rx="6" style={{ fill: "var(--enamel-2)", stroke: TRACK }} strokeWidth="2" />
         <text x="85" y="157" textAnchor="middle" className="d-box">
           Your app
         </text>
 
-        <rect x="330" y="108" width="170" height="84" rx="6" fill="#18201c" stroke="#f4ecd2" strokeWidth="2" />
+        <rect x="330" y="108" width="170" height="84" rx="6" style={{ fill: "var(--deep-2)", stroke: ROUTE }} strokeWidth="2" />
         <text x="415" y="145" textAnchor="middle" className="d-junction">
           Tessaroute
         </text>
@@ -249,22 +253,22 @@ export function SignalPanel() {
           const lamp = lampOf(circuits[p]);
           return (
             <g key={p}>
-              <rect x="669" y={y - 20} width="4" height="20" fill="#46534b" />
-              <circle cx="671" cy={y - 28} r="11" fill="#18201c" />
-              <circle cx="671" cy={y - 28} r="7" fill={LAMP_FILL[lamp]} />
+              <rect x="669" y={y - 20} width="4" height="20" style={{ fill: TRACK }} />
+              <circle cx="671" cy={y - 28} r="11" style={{ fill: "#0a0c10" }} />
+              <circle cx="671" cy={y - 28} r="7" style={{ fill: LAMP_FILL[lamp] }} />
               <text x="700" y={y - 14} className="d-name">
                 {NAME[p]}
               </text>
               <text x="700" y={y + 30} className="d-model">
                 {modelFor(alias, p)}
               </text>
-              <rect x="956" y={y - 15} width="8" height="30" rx="2" fill={served === p ? "#f4ecd2" : "#46534b"} />
+              <rect x="956" y={y - 15} width="8" height="30" rx="2" style={{ fill: served === p ? ROUTE : TRACK }} />
             </g>
           );
         })}
 
         {!reduced && (
-          <circle key={result.n} r="9" className="train" fill={served ? "#f4ecd2" : "#de4232"} stroke="#18201c" strokeWidth="3">
+          <circle key={result.n} r="9" className="train" style={{ fill: served ? ROUTE : STOP, stroke: "#0a0c10" }} strokeWidth="3">
             <animateMotion dur={served ? "1.1s" : "0.5s"} fill="freeze" path={trainPath} />
           </circle>
         )}
